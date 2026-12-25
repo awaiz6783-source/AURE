@@ -1,4 +1,5 @@
 from aure.core.engine import AgentExecution
+from aure.evaluation.failure_classifier import FailureClassifier
 
 
 def test_initial_execution_state():
@@ -38,3 +39,30 @@ def test_execution_report():
         "status": "success",
         "result": "Completed"
     }
+
+def test_failure_classifier_timeout():
+    classifier = FailureClassifier()
+    result = classifier.classify("timeout", "Task timed out")
+
+    assert result["category"] == "timeout"
+
+
+def test_failure_classifier_tool_error():
+    classifier = FailureClassifier()
+    result = classifier.classify("tool_error", "Tool execution failed")
+
+    assert result["category"] == "tool_error"
+
+
+def test_failure_classifier_invalid_output():
+    classifier = FailureClassifier()
+    result = classifier.classify("invalid_output", "Unexpected output")
+
+    assert result["category"] == "invalid_output"
+
+
+def test_failure_classifier_unknown():
+    classifier = FailureClassifier()
+    result = classifier.classify(None, "Something went wrong")
+
+    assert result["category"] == "unknown"
